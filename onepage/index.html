@@ -69,16 +69,130 @@
       #c.on {
         opacity: 1;
       }
-      #bar {
+      /* thanh tiến độ: mèo Dứa chạy về đích */
+      #prog {
         position: fixed;
-        z-index: 6;
-        top: 0;
+        z-index: 5;
+        left: 12px;
+        right: 12px;
+        bottom: env(safe-area-inset-bottom, 0px);
+        height: 50px;
+        pointer-events: none;
+      }
+      #prog .track,
+      #prog .fill {
+        position: absolute;
         left: 0;
-        right: 0;
-        height: 5px;
+        right: 30px;
+        bottom: 6px;
+        height: 4px;
+        border-radius: 4px;
+      }
+      #prog .track {
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(74, 42, 18, 0.35) 0 8px,
+          transparent 8px 14px
+        );
+      }
+      #prog .fill {
         background: var(--or);
+        box-shadow: 0 0 0 1.5px var(--ink);
         transform-origin: 0 50%;
         transform: scaleX(0);
+      }
+      #prog .flag {
+        position: absolute;
+        right: 0;
+        bottom: 4px;
+        width: 34px;
+        height: 39px;
+        transform-origin: 3px 100%;
+      }
+      #prog .runner {
+        position: absolute;
+        left: 0;
+        bottom: 7px;
+        width: 56px;
+        height: 43px;
+        will-change: transform;
+      }
+      #prog .cat {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+      #prog .flip .cat {
+        transform: scaleX(-1);
+      }
+      #prog .leg {
+        transform-box: fill-box;
+        transform-origin: 50% 0;
+      }
+      #prog .puff {
+        opacity: 0;
+      }
+      #prog.run .body {
+        animation: pbob 0.28s ease-in-out infinite;
+      }
+      #prog.run .leg.a {
+        animation: pleg 0.28s ease-in-out infinite;
+      }
+      #prog.run .leg.b {
+        animation: pleg 0.28s ease-in-out infinite reverse;
+      }
+      #prog.run .puff {
+        animation: ppuff 0.56s ease-out infinite;
+      }
+      #prog.run .puff.p2 {
+        animation-delay: 0.28s;
+      }
+      #prog.done .body {
+        animation: pjump 0.7s ease-in-out infinite;
+      }
+      #prog.done .flag {
+        animation: pwave 0.6s ease-in-out infinite alternate;
+      }
+      @keyframes pbob {
+        50% {
+          transform: translateY(-2.5px);
+        }
+      }
+      @keyframes pleg {
+        0% {
+          transform: rotate(35deg);
+        }
+        100% {
+          transform: rotate(-35deg);
+        }
+      }
+      @keyframes ppuff {
+        0% {
+          opacity: 0.8;
+          transform: translate(0, 0) scale(0.6);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-10px, -4px) scale(1.4);
+        }
+      }
+      @keyframes pjump {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-9px) rotate(-6deg);
+        }
+      }
+      @keyframes pwave {
+        from {
+          transform: rotate(-4deg);
+        }
+        to {
+          transform: rotate(6deg);
+        }
       }
       nav {
         position: fixed;
@@ -146,7 +260,7 @@
         position: fixed;
         z-index: 6;
         left: 50%;
-        bottom: 18px;
+        bottom: 60px;
         transform: translateX(-50%);
         background: var(--cream);
         border: 3px solid var(--ink);
@@ -389,7 +503,7 @@
         .card,
         section.r .card {
           top: auto;
-          bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+          bottom: calc(54px + env(safe-area-inset-bottom, 0px));
           left: 12px;
           right: 12px;
           margin: 0;
@@ -487,7 +601,62 @@
     </style>
   </head>
   <body>
-    <div id="bar"></div>
+    <div
+      id="prog"
+      role="progressbar"
+      aria-label="Tiến độ xem trang"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="track"></div>
+      <div class="fill"></div>
+      <svg class="flag" viewBox="0 0 30 34" aria-hidden="true">
+        <rect x="2" y="2" width="2.6" height="31" rx="1.3" fill="#4a2a12" />
+        <path d="M4.6 3h22v14h-22z" fill="#fff" stroke="#4a2a12" stroke-width="1.6" />
+        <path
+          d="M4.6 3h5.5v3.5H4.6zM15.6 3h5.5v3.5h-5.5zM10.1 6.5h5.5V10h-5.5zM21.1 6.5h5.5V10h-5.5zM4.6 10h5.5v3.5H4.6zM15.6 10h5.5v3.5h-5.5zM10.1 13.5h5.5V17h-5.5zM21.1 13.5h5.5V17h-5.5z"
+          fill="#4a2a12"
+        />
+      </svg>
+      <div class="runner">
+        <svg class="cat" viewBox="0 0 44 34" aria-hidden="true">
+          <circle class="puff" cx="5" cy="30" r="2.6" fill="#e9dcc8" />
+          <circle class="puff p2" cx="8" cy="31" r="2" fill="#e9dcc8" />
+          <g class="body">
+            <g stroke="#4a2a12" stroke-width="1.6" stroke-linecap="round">
+              <rect class="leg a" x="13" y="22" width="3.4" height="8" rx="1.7" fill="#f08a2a" />
+              <rect class="leg b" x="17" y="22" width="3.4" height="8" rx="1.7" fill="#f08a2a" />
+              <rect class="leg b" x="25" y="22" width="3.4" height="8" rx="1.7" fill="#f08a2a" />
+              <rect class="leg a" x="29" y="22" width="3.4" height="8" rx="1.7" fill="#f08a2a" />
+            </g>
+            <path
+              d="M10 19c-5 0-7.5-4-6-8.5"
+              fill="none"
+              stroke="#4a2a12"
+              stroke-width="4.6"
+              stroke-linecap="round"
+            />
+            <path
+              d="M10 19c-5 0-7.5-4-6-8.5"
+              fill="none"
+              stroke="#ff9d3a"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <ellipse cx="21" cy="19" rx="11.5" ry="7.5" fill="#ff9d3a" stroke="#4a2a12" stroke-width="1.8" />
+            <path d="M15 14l4 9M20 12.5l4 10M25 13l3 7" stroke="#e07b1f" stroke-width="1.1" fill="none" />
+            <path d="M28.5 9l1.2-6.5 4.3 4.5zM35 7l3.6-5 1 6.5z" fill="#ff9d3a" stroke="#4a2a12" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M32.5 5.5l-1.5-5 3.2 3.6 1-4.1 1.1 4.4 2.6-3.2-1.4 4.9z" fill="#45c862" stroke="#2a7a3a" stroke-width="1" stroke-linejoin="round" />
+            <circle cx="34" cy="13" r="7.6" fill="#ff9d3a" stroke="#4a2a12" stroke-width="1.8" />
+            <ellipse cx="36" cy="15.5" rx="4.3" ry="3.2" fill="#fff6e6" />
+            <circle cx="36.6" cy="11.4" r="1.25" fill="#4a2a12" />
+            <circle cx="39.6" cy="14.6" r="1" fill="#ff8fab" />
+            <path d="M35.6 15.6q1 1 2 0" fill="none" stroke="#4a2a12" stroke-width="1" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
     <nav>
       <div class="pill">
         <a class="brand" href="#hero">Dứa<span>.</span></a>
@@ -5575,7 +5744,11 @@
           /* ---------- cuộn ---------- */
           const secs = [...document.querySelectorAll("main > section")];
           const links = [...document.querySelectorAll(".links a")];
-          const bar = document.getElementById("bar");
+          const prog = document.getElementById("prog"),
+            pFill = prog.querySelector(".fill"),
+            pRun = prog.querySelector(".runner");
+          let pLastY = scrollY,
+            pTimer = 0;
           let tops = [],
             hs = [],
             fT = 0,
@@ -5623,7 +5796,22 @@
                 break;
               }
             const max = document.documentElement.scrollHeight - innerHeight;
-            bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+            /* mèo Dứa chạy theo tiến độ, đứng yên khi ngừng cuộn */
+            const pr = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
+            const tw = prog.clientWidth - 30;
+            pFill.style.transform = `scaleX(${pr})`;
+            pRun.style.transform = `translateX(${pr * Math.max(0, tw - 50)}px)`;
+            prog.setAttribute("aria-valuenow", Math.round(pr * 100));
+            if (scrollY !== pLastY) {
+              pRun.classList.toggle("flip", scrollY < pLastY);
+              pLastY = scrollY;
+              if (!RM) {
+                prog.classList.add("run");
+                clearTimeout(pTimer);
+                pTimer = setTimeout(() => prog.classList.remove("run"), 200);
+              }
+            }
+            prog.classList.toggle("done", pr > 0.995 && !RM);
           }
           addEventListener("scroll", onScroll, { passive: true });
           const ro = new ResizeObserver(measure);
