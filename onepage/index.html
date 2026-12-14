@@ -718,7 +718,7 @@
           <span class="when">Bệnh viện Nhi Hà Nội</span>
           <h2>Bác sĩ Trà</h2>
           <div class="fig">
-            <b id="kham">0/4</b><span>bé đã khám xong</span>
+            <b id="kham">0/3</b><span>bé đã khám xong</span>
           </div>
         </div>
       </section>
@@ -2060,6 +2060,12 @@
             return sp;
           };
           FX.bubble = (txt, w = 512) => {
+            /* nới khung cho vừa chữ dài */
+            {
+              const m = document.createElement("canvas").getContext("2d");
+              m.font = `800 62px ${FONT}`;
+              w = Math.max(w, Math.ceil(m.measureText(txt).width * 1.08) + 110);
+            }
             const tex = canvasTex(w, 200, (c, W) => {
               c.fillStyle = "#fff";
               c.strokeStyle = INK;
@@ -3084,10 +3090,9 @@
               tr.add(blob(2.6));
               /* các bé đến khám */
               this.kids = [
-                [0xffd36b, 1.3],
-                [0x8fd3ff, 2.0],
-                [0xffb3cf, 2.7],
-                [0xb8e986, 3.4],
+                [0xffd36b, 1.5],
+                [0x8fd3ff, 2.4],
+                [0xffb3cf, 3.3],
               ].map(([c, x], i) => {
                 const k = blobby(c);
                 k.scale.setScalar(0.5);
@@ -3120,7 +3125,7 @@
                 k.userData.seat = new V3(x, 0.5, 2.7);
                 k.userData.bed = new V3(-2.4, 0.72, 0.8);
                 k.userData.play = new V3(
-                  2.6 + (i % 2) * 0.9,
+                  2.2 + (i % 2) * 0.8,
                   0,
                   0.3 + Math.floor(i / 2) * 0.9,
                 );
@@ -3189,6 +3194,15 @@
                 return sp;
               };
               this.bub = [bubble("Há miệng nào!"), bubble("Ngoan quá!")];
+              /* mỗi bé một lời cảm ơn */
+              this.kbub = ["Cảm ơn bác sĩ ạ!", "Bác sĩ giỏi quá!", "Con thương bác sĩ!"].map((txt, i) => {
+                const sp = FX.bubble(txt, 660);
+                const u = this.kids[i].userData;
+                sp.position.set(u.play.x + 0.9, 2.45, u.play.z + 0.6);
+                g.add(sp);
+                return sp;
+              });
+              this.bst = [0, 1, 2, 3, 4].map(() => ({ k: 0, last: -9 }));
               /* tim bay lên khi khám xong */
               const heartTex = canvasTex(128, 128, (c, w, h) => {
                 c.fillStyle = "#ff5f8a";
@@ -3241,14 +3255,21 @@
                 1.15,
               );
             },
-            update(p, t) {
+            update(p, t, dt = 0.016) {
               let done = 0,
                 onBed = null;
+              /* bóng thoại: hiện chậm, giữ ít nhất 1.8 giây để kịp đọc */
+              const pop = (st, on, block) => {
+                if (on) st.last = t;
+                const want = !block && (on || (t - st.last < 1.8 && st.k > 0.05));
+                st.k = clamp(st.k + (want ? dt / 0.5 : -dt / 0.35), 0, 1);
+                return want ? eob(st.k) : ss(st.k);
+              };
               this.kids.forEach((k) => {
                 const u = k.userData,
-                  s0 = 0.08 + u.i * 0.15,
-                  a = clamp((p - s0) / 0.04, 0, 1),
-                  b = clamp((p - s0 - 0.1) / 0.04, 0, 1);
+                  s0 = 0.05 + u.i * 0.22,
+                  a = clamp((p - s0) / 0.03, 0, 1),
+                  b = clamp((p - s0 - 0.15) / 0.03, 0, 1);
                 if (b > 0) {
                   k.position.lerpVectors(u.bed, u.play, eoc(b));
                   k.position.y += Math.sin(PI * b) * 1.2;
@@ -3275,12 +3296,12 @@
                       ? Math.abs(Math.sin(t * 3 + u.i)) * 0.12
                       : 0;
                 u.rig.rotation.z = onB
-                  ? Math.sin(t * 22) * 0.06 * (1 - clamp((p - s0 - 0.04) / 0.06, 0, 1))
+                  ? Math.sin(t * 22) * 0.06 * (1 - clamp((p - s0 - 0.03) / 0.06, 0, 1))
                   : waiting
                     ? Math.sin(t * 2 + u.i) * 0.06
                     : 0;
                 /* tim bay */
-                const hb = (p - s0 - 0.1) / 0.1;
+                const hb = (p - s0 - 0.15) / 0.1;
                 this.hearts[u.i].forEach((h) => {
                   const q = clamp((hb - h.userData.d) / 0.6, 0, 1);
                   h.visible = q > 0 && q < 1;
@@ -3297,17 +3318,26 @@
                 });
               });
               this.onBed = !!onBed;
-              /* bóng thoại */
-              let b0 = 0, b1 = 0;
+              /* bóng thoại của Dứa khi khám */
+              let on0 = false, on1 = false;
               if (onBed) {
-                const e = (p - (0.08 + onBed.userData.i * 0.15) - 0.04) / 0.06;
-                b0 = e < 0.55 ? eob(e / 0.15) : 0;
-                b1 = e >= 0.55 ? eob((e - 0.55) / 0.15) : 0;
+                const e = (p - (0.05 + onBed.userData.i * 0.22) - 0.03) / 0.12;
+                on0 = e < 0.5;
+                on1 = e >= 0.5;
               }
-              [b0, b1].forEach((k, i) => {
+              [pop(this.bst[0], on0, on1), pop(this.bst[1], on1, on0)].forEach((k, i) => {
                 const sp = this.bub[i];
                 sp.visible = k > 0.01;
                 sp.scale.set(2.0 * Math.max(0.001, k), 0.78 * Math.max(0.001, k), 1);
+                sp.position.y = 2.95 + Math.sin(t * 2.2 + i) * 0.04;
+              });
+              /* các bé cảm ơn khi khám xong */
+              this.kbub.forEach((sp, i) => {
+                const s0 = 0.05 + i * 0.22;
+                const on = p > s0 + 0.17 && p < s0 + 0.26 && p < 0.76;
+                const k = pop(this.bst[2 + i], on, p > 0.78);
+                FX.pop(sp, k, 0.8);
+                sp.position.y = 2.45 + Math.sin(t * 2.5 + i) * 0.05;
               });
               /* màn hình nhịp tim */
               const E = this.ecg;
@@ -3340,7 +3370,7 @@
                 c.fillText("♥", 14, 30);
                 c.fillStyle = "#fff";
                 c.font = `800 30px ${FONT}`;
-                c.fillText(onBed ? "118" : done === 4 ? "♪ 92" : "86", 56, 32);
+                c.fillText(onBed ? "118" : done === 3 ? "♪ 92" : "86", 56, 32);
                 E.tex.needsUpdate = true;
               }
               /* tuyết */
@@ -3353,8 +3383,8 @@
               });
               if (done !== khamN) {
                 khamN = done;
-                khamEl.textContent = `${done}/4`;
-                if (done === 4) cheer();
+                khamEl.textContent = `${done}/3`;
+                if (done === 3) cheer();
               }
               const lit = p > 0.72;
               this.balls.forEach((b, i) =>
@@ -3385,8 +3415,8 @@
             cat(p) {
               return {
                 x: -0.6,
-                y: [0, 1, 2, 3].reduce((m, i) => {
-                  const q = (p - (0.08 + i * 0.15 + 0.1)) / 0.05;
+                y: [0, 1, 2].reduce((m, i) => {
+                  const q = (p - (0.05 + i * 0.22 + 0.15)) / 0.05;
                   return m + (q > 0 && q < 1 ? Math.sin(PI * q) * 0.5 : 0);
                 }, 0),
                 z: 1.2,
