@@ -303,6 +303,13 @@
         top: 0;
         scroll-snap-align: start;
       }
+      /* Bác sĩ: cuộn dài hơn để kịp đọc bóng thoại */
+      #bac-si {
+        min-height: 720vh;
+      }
+      #bac-si .snap {
+        top: 82%;
+      }
       .card {
         pointer-events: auto;
         position: fixed;
@@ -499,6 +506,9 @@
         }
         #hero {
           justify-content: flex-start;
+        }
+        #bac-si {
+          min-height: 640vh;
         }
         .card,
         section.r .card {
@@ -2897,6 +2907,8 @@
             sky: ["#9fd8ff", "#fff4f8"],
             side: 1,
             py: 0.2,
+            /* section này cao hơn và cảnh khám dùng gần hết quãng cuộn */
+            pw: [0.1, 0.72],
             build(g) {
               g.add(island(6.2, 0xe3f4ff));
               const rug = mesh(
@@ -3267,9 +3279,9 @@
               };
               this.kids.forEach((k) => {
                 const u = k.userData,
-                  s0 = 0.05 + u.i * 0.22,
-                  a = clamp((p - s0) / 0.03, 0, 1),
-                  b = clamp((p - s0 - 0.15) / 0.03, 0, 1);
+                  s0 = 0.04 + u.i * 0.22,
+                  a = clamp((p - s0) / 0.02, 0, 1),
+                  b = clamp((p - s0 - 0.17) / 0.03, 0, 1);
                 if (b > 0) {
                   k.position.lerpVectors(u.bed, u.play, eoc(b));
                   k.position.y += Math.sin(PI * b) * 1.2;
@@ -3296,12 +3308,12 @@
                       ? Math.abs(Math.sin(t * 3 + u.i)) * 0.12
                       : 0;
                 u.rig.rotation.z = onB
-                  ? Math.sin(t * 22) * 0.06 * (1 - clamp((p - s0 - 0.03) / 0.06, 0, 1))
+                  ? Math.sin(t * 22) * 0.06 * (1 - clamp((p - s0 - 0.02) / 0.06, 0, 1))
                   : waiting
                     ? Math.sin(t * 2 + u.i) * 0.06
                     : 0;
                 /* tim bay */
-                const hb = (p - s0 - 0.15) / 0.1;
+                const hb = (p - s0 - 0.17) / 0.1;
                 this.hearts[u.i].forEach((h) => {
                   const q = clamp((hb - h.userData.d) / 0.6, 0, 1);
                   h.visible = q > 0 && q < 1;
@@ -3321,7 +3333,7 @@
               /* bóng thoại của Dứa khi khám */
               let on0 = false, on1 = false;
               if (onBed) {
-                const e = (p - (0.05 + onBed.userData.i * 0.22) - 0.03) / 0.12;
+                const e = (p - (0.04 + onBed.userData.i * 0.22) - 0.02) / 0.15;
                 on0 = e < 0.5;
                 on1 = e >= 0.5;
               }
@@ -3333,8 +3345,8 @@
               });
               /* các bé cảm ơn khi khám xong */
               this.kbub.forEach((sp, i) => {
-                const s0 = 0.05 + i * 0.22;
-                const on = p > s0 + 0.17 && p < s0 + 0.26 && p < 0.76;
+                const s0 = 0.04 + i * 0.22;
+                const on = p > s0 + 0.19 && p < s0 + 0.27 && p < 0.76;
                 const k = pop(this.bst[2 + i], on, p > 0.78);
                 FX.pop(sp, k, 0.8);
                 sp.position.y = 2.45 + Math.sin(t * 2.5 + i) * 0.05;
@@ -3416,7 +3428,7 @@
               return {
                 x: -0.6,
                 y: [0, 1, 2].reduce((m, i) => {
-                  const q = (p - (0.05 + i * 0.22 + 0.15)) / 0.05;
+                  const q = (p - (0.04 + i * 0.22 + 0.17)) / 0.05;
                   return m + (q > 0 && q < 1 ? Math.sin(PI * q) * 0.5 : 0);
                 }, 0),
                 z: 1.2,
@@ -5937,7 +5949,10 @@
             if (hitCat()) cheer();
           });
 
-          const P = (i) => clamp((fs - i - 0.12) / 0.43, 0, 1);
+          const P = (i) => {
+            const w = ST[i].pw || [0.12, 0.43];
+            return clamp((fs - i - w[0]) / w[1], 0, 1);
+          };
           const camPos = new V3(),
             camLook = new V3(),
             tmp = new V3();
