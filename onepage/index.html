@@ -6125,6 +6125,15 @@
             if (on !== linkOn) {
               linkOn = on;
               links.forEach((l, i) => l.classList.toggle("on", i === on));
+              /* thanh mục trượt theo: đưa mục đang xem vào giữa */
+              const box = links[0].parentElement;
+              if (box.scrollWidth > box.clientWidth + 1) {
+                const l = links[on];
+                const left = l
+                  ? l.offsetLeft - box.offsetLeft - (box.clientWidth - l.offsetWidth) / 2
+                  : 0;
+                box.scrollTo({ left: Math.max(0, left), behavior: RM ? "auto" : "smooth" });
+              }
             }
 
             renderer.render(scene, camera);
